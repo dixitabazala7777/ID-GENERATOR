@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer utilities {
+  /* Interactive tactile button states */
+  .btn-tactile {
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+  .btn-tactile:hover {
+    transform: translateY(-1px);
+  }
+  .btn-tactile:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  /* Custom tab switcher styling */
+  .tab-item {
+    transition: all 0.2s ease-in-out;
+  }
+  .tab-item:hover:not(.tab-active) {
+    background-color: var(--color-slate-200, #e2e8f0);
+    color: var(--color-slate-900, #0f172a);
+  }
+  .tab-item:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Custom smooth range slider styling */
+input[type="range"] {
+  accent-color: #0f172a;
+  transition: opacity 0.15s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  input[type="range"] {
+    accent-color: #f8fafc;
+  }
+}
+
+input[type="range"]:hover {
+  opacity: 0.95;
+}
+
+/* Base button focus indicators */
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #475569;
+  outline-offset: 2px;
+}

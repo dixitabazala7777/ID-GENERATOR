@@ -1,0 +1,10 @@
+{
+  "name": "Remix Remix Remix HH Goa 2026 Frame \u0026 Builder ID Generator",
+  "description": "Official Hacker House Goa 2026 PFP Frame and Builder ID Card Generator with live webcam capture, procedural graphic design templates, client-side HEIC/JPG conversion, and instant export.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
