@@ -175,10 +175,55 @@ export const CardPreview: React.FC<CardPreviewProps> = ({
     }
   };
 
-  // Share to X (Twitter) with mandatory hashtag and text
-  const handleTwitterShare = () => {
-    const text = encodeURIComponent(`Just created my official builder pass for @HackerHouseGoa 2026! See you in Goa 🌴 #FrameInGoa`);
-    window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+  // Share to X (Twitter) or Native Mobile Share with pre-filled caption & verification URL
+  const shareCaption = `I'm heading to Hacker House Goa 2026! 🚀 Get your official Builder Pass here: https://hackergoa.dev/verify?id=${encodeURIComponent(badgeId)} #FrameInGoa #HackerGoa2026`;
+
+  const handleTwitterShare = async () => {
+    // Try Web Share API on mobile devices first if available
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        const exportCanvas = document.createElement('canvas');
+        const currentTheme: ThemeMode = theme === 'dark' ? 'dark' : 'light';
+        await renderToCanvas(exportCanvas, {
+          format,
+          image,
+          transform,
+          metadata,
+          highResScale: 2.5,
+          qrCanvas: qrCanvasRef.current,
+          showOverlay,
+          theme: currentTheme,
+        });
+
+        // Convert canvas to File blob if supported
+        const blob = await new Promise<Blob | null>((resolve) =>
+          exportCanvas.toBlob(resolve, 'image/png', 1.0)
+        );
+
+        if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], 'pass.png', { type: 'image/png' })] })) {
+          const file = new File([blob], `hackergoa-2026-pass-${badgeId}.png`, { type: 'image/png' });
+          await navigator.share({
+            title: 'Hacker House Goa 2026 Pass',
+            text: shareCaption,
+            files: [file],
+          });
+          return;
+        } else {
+          await navigator.share({
+            title: 'Hacker House Goa 2026 Pass',
+            text: shareCaption,
+            url: `https://hackergoa.dev/verify?id=${badgeId}`,
+          });
+          return;
+        }
+      } catch (e) {
+        // Fallback to Twitter Web Intent if native share was dismissed or failed
+      }
+    }
+
+    // Fallback to X (Twitter) Web Intent
+    const tweetText = encodeURIComponent(shareCaption);
+    window.open(`https://twitter.com/intent/tweet?text=${tweetText}`, '_blank');
   };
 
   return (
@@ -196,18 +241,32 @@ export const CardPreview: React.FC<CardPreviewProps> = ({
         />
       </div>
 
-      {/* Canvas Frame Container */}
-      <div
-        className={`relative w-full max-w-md aspect-3/4 rounded-xl overflow-hidden border p-2 transition-colors flex items-center justify-center ${
-          isDark
-            ? 'bg-zinc-950 border-zinc-800/80 shadow-2xs'
-            : 'bg-white border-zinc-200/80 shadow-2xs'
-        }`}
-      >
-        <canvas
-          ref={canvasRef}
-          className="w-full h-full object-contain rounded-lg"
-        />
+      {/* Canvas Frame Container with Sunset Gradient Border Glow & Palm Accents */}
+      <div className="relative w-full max-w-md group">
+        <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 via-teal-500 to-cyan-500 rounded-2xl blur-md opacity-30 group-hover:opacity-50 transition duration-500 pointer-events-none" />
+
+        <div
+          className={`relative w-full aspect-3/4 rounded-xl overflow-hidden border p-2.5 transition-colors flex items-center justify-center ${
+            isDark
+              ? 'bg-zinc-950/95 border-zinc-800/80 shadow-xl'
+              : 'bg-white border-zinc-200/90 shadow-xl'
+          }`}
+        >
+          {/* Background Palm Tree Silhouette Accent */}
+          <div className="absolute top-2 right-2 opacity-5 pointer-events-none text-orange-500 dark:text-cyan-400 select-none">
+            <svg width="120" height="120" viewBox="0 0 100 100" fill="currentColor">
+              <path d="M50 90 C55 70 65 55 80 45 C65 50 55 60 50 90 Z" />
+              <path d="M50 90 C40 65 25 50 5 45 C25 52.5 40 65 50 90 Z" />
+              <path d="M50 90 C55 60 70 35 90 25 C67.5 37.5 55 55 50 90 Z" />
+              <path d="M50 90 C45 60 30 35 10 25 C32.5 37.5 45 55 50 90 Z" />
+            </svg>
+          </div>
+
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full object-contain rounded-lg relative z-10"
+          />
+        </div>
       </div>
 
       {/* QR Pass Link Bar */}

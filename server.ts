@@ -10,33 +10,27 @@ async function startServer() {
 
   // API endpoint: Dynamic OpenGraph SVG Preview for Twitter Cards
   app.get("/api/og", (req, res) => {
-    const name = (req.query.name as string) || "HH GOA BUILDER";
-    const title = (req.query.title as string) || "0xBeachCoder";
-    const role = (req.query.role as string) || "Full-Stack Engineer";
-    const template = (req.query.template as string) || "cyber";
-    const builderId = (req.query.id as string) || "HH26-GOA-1337";
+    const builderId = (req.query.id as string) || "HHG-2026-BUILDER";
+    const pass = passesDatabase.get(builderId);
 
-    // Select color palette based on template
-    let primaryColor = "#00F0FF";
-    let secondaryColor = "#FF007A";
-    let bgGradient = "linear-gradient(135deg, #0B0F17 0%, #141A26 50%, #05080E 100%)";
-    let themeBadge = "CYBER-RESORT NEON";
+    const name = (req.query.name as string) || pass?.name || "HH GOA BUILDER";
+    const title = (req.query.handle as string) || (req.query.title as string) || pass?.handle || "@0xBeachCoder";
+    const role = (req.query.role as string) || pass?.role || "Full-Stack Engineer";
+    const template = (req.query.template as string) || "goa";
+
+    // Select Goa sunset palette
+    let primaryColor = "#00E5FF";
+    let secondaryColor = "#FF6B35";
+    let themeBadge = "GOA TROPICAL BUILDER";
 
     if (template === "minimal") {
       primaryColor = "#00FF88";
       secondaryColor = "#38BDF8";
-      bgGradient = "linear-gradient(135deg, #0D0E12 0%, #16181F 100%)";
       themeBadge = "MINIMALIST HACKER ID";
     } else if (template === "matrix") {
       primaryColor = "#00FF66";
       secondaryColor = "#008833";
-      bgGradient = "linear-gradient(135deg, #020D06 0%, #081C0F 100%)";
       themeBadge = "MONOCHROME MATRIX";
-    } else if (template === "sunset") {
-      primaryColor = "#FF6B00";
-      secondaryColor = "#7B2CBF";
-      bgGradient = "linear-gradient(135deg, #180828 0%, #320A40 50%, #12001F 100%)";
-      themeBadge = "GLITCH BEACH SUNSET";
     }
 
     // Escape special XML characters
@@ -158,29 +152,29 @@ async function startServer() {
 
   // API endpoint: Save/Register a new or updated Builder Pass
   app.post("/api/passes", (req, res) => {
-    const { id, name, role, handle, format, userImage } = req.body || {};
-    if (!id) {
-      return res.status(400).json({ error: "Missing required pass ID" });
+    const { id, passId, name, fullName, role, handle, format, userImage, photoUrl } = req.body || {};
+    const finalId = String(passId || id || "").trim();
+    if (!finalId) {
+      return res.status(400).json({ error: "Missing required pass ID (passId or id)" });
     }
 
-    const cleanId = String(id).trim();
-    const existing = passesDatabase.get(cleanId);
+    const existing = passesDatabase.get(finalId);
     const now = new Date().toISOString();
 
     const passRecord: PassRecord = {
-      id: cleanId,
-      name: (name || "Anonymous Builder").trim(),
+      id: finalId,
+      name: (fullName || name || "Anonymous Builder").trim(),
       role: (role || "Developer").trim(),
       handle: (handle || "@builder").trim(),
       format: (format || "idcard").trim(),
-      userImage: userImage || existing?.userImage || null,
+      userImage: photoUrl || userImage || existing?.userImage || null,
       createdAt: existing?.createdAt || now,
       verifiedAt: now,
       status: "VERIFIED_BUILDER",
     };
 
-    passesDatabase.set(cleanId, passRecord);
-    console.log(`[DB Persistence] Saved pass profile: ${cleanId} (${passRecord.name})`);
+    passesDatabase.set(finalId, passRecord);
+    console.log(`[DB Persistence] Saved pass profile: ${finalId} (${passRecord.name})`);
 
     res.json({
       success: true,

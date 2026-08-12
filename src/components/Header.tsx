@@ -12,30 +12,33 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme }) => {
 
   return (
     <header
-      className={`w-full px-4 py-3.5 md:px-8 border-b transition-colors duration-200 sticky top-0 z-50 backdrop-blur-md ${
+      className={`w-full px-4 py-3.5 md:px-8 border-b transition-colors duration-200 sticky top-0 z-50 backdrop-blur-md relative overflow-hidden ${
         isDark
           ? 'bg-zinc-950/90 border-zinc-800/80 text-zinc-100 shadow-xs'
           : 'bg-white/90 border-zinc-200/80 text-zinc-900 shadow-2xs'
       }`}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      {/* Top Sunset Accent Bar */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-orange-500 to-teal-600" />
+
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 pt-0.5">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-base md:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-              HackerGoa '26 Pass Creator
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-base md:text-xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <span>HackerGoa '26 Pass Creator</span>
             </h1>
             <span
-              className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border tracking-wider ${
+              className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border tracking-wider bg-gradient-to-r ${
                 isDark
-                  ? 'bg-zinc-800/80 text-zinc-300 border-zinc-700'
-                  : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                  ? 'from-cyan-950/80 to-orange-950/80 text-cyan-300 border-cyan-800/60'
+                  : 'from-cyan-50 to-orange-50 text-orange-700 border-orange-200'
               }`}
             >
-              BUILDER PASS
+              #FrameInGoa
             </span>
           </div>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            Get your official builder pass, customize your frame, and share it with the community.
+            Official Builder Pass & PFP Frame Generator • Hacker House Goa 2026
           </p>
         </div>
 

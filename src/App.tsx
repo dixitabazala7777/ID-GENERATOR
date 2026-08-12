@@ -145,15 +145,31 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${
-        isDark ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'
+      className={`min-h-screen font-sans flex flex-col transition-colors duration-300 relative overflow-hidden ${
+        isDark ? 'bg-zinc-950 text-zinc-100' : 'bg-slate-50 text-zinc-900'
       }`}
     >
+      {/* Tropical Sunset & Palm Accents in Background */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-orange-500/15 via-rose-500/10 to-teal-500/15 rounded-full blur-3xl pointer-events-none -z-0" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-teal-500/15 via-cyan-500/10 to-orange-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
+
+      {/* Palm Silhouette Ambient SVG Overlay */}
+      <div className="absolute top-12 right-0 pointer-events-none opacity-[0.06] dark:opacity-[0.08] -z-0 transform translate-x-12 select-none">
+        <svg width="420" height="420" viewBox="0 0 200 200" fill="currentColor" className="text-orange-500 dark:text-cyan-400">
+          <path d="M100 180 C110 140 130 110 160 90 C130 100 110 120 100 180 Z" />
+          <path d="M100 180 C80 130 50 100 10 90 C50 105 80 130 100 180 Z" />
+          <path d="M100 180 C110 120 140 70 180 50 C135 75 110 110 100 180 Z" />
+          <path d="M100 180 C90 120 60 70 20 50 C65 75 90 110 100 180 Z" />
+          <path d="M100 180 C105 110 120 50 150 20 C120 50 105 100 100 180 Z" />
+          <path d="M100 180 C95 110 80 50 50 20 C80 50 95 100 100 180 Z" />
+        </svg>
+      </div>
+
       {/* Top Header */}
       <Header theme={theme} onToggleTheme={handleToggleTheme} />
 
       {/* Main Container - 2 Column Layout */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left Column: Input Form & Controls (7 cols) */}
